@@ -85,7 +85,7 @@ void NotchWindow::setBlurRadius(int r)
 }
 
 /* KWin blurs behind a translucent notch background; the region follows its
-   rounded bottom corners. */
+   rounded bottom corners, and the top ones too once it floats as an island. */
 void NotchWindow::applyBlur()
 {
     if (!isVisible() || !m_layerShell) return;
@@ -95,13 +95,17 @@ void NotchWindow::applyBlur()
     }
     QPainterPath path;
     const qreal r = qMin<qreal>(m_blurRadius, m_blur.height() / 2.0);
-    path.moveTo(m_blur.topLeft());
-    path.lineTo(m_blur.topRight());
-    path.lineTo(m_blur.right(), m_blur.bottom() - r);
-    path.quadTo(m_blur.right(), m_blur.bottom(), m_blur.right() - r, m_blur.bottom());
-    path.lineTo(m_blur.left() + r, m_blur.bottom());
-    path.quadTo(m_blur.left(), m_blur.bottom(), m_blur.left(), m_blur.bottom() - r);
-    path.closeSubpath();
+    if (m_blur.top() > 0) {
+        path.addRoundedRect(QRectF(m_blur), r, r);
+    } else {
+        path.moveTo(m_blur.topLeft());
+        path.lineTo(m_blur.topRight());
+        path.lineTo(m_blur.right(), m_blur.bottom() - r);
+        path.quadTo(m_blur.right(), m_blur.bottom(), m_blur.right() - r, m_blur.bottom());
+        path.lineTo(m_blur.left() + r, m_blur.bottom());
+        path.quadTo(m_blur.left(), m_blur.bottom(), m_blur.left(), m_blur.bottom() - r);
+        path.closeSubpath();
+    }
     KWindowEffects::enableBlurBehind(this, true, QRegion(path.toFillPolygon().toPolygon()));
 }
 

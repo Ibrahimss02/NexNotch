@@ -29,7 +29,7 @@ QtObject {
             return Qt.rect(Math.floor((width - w) / 2), 0, Math.ceil(w), Math.ceil(h));
         }
         /* translucent background colours get KWin's blur behind them */
-        blurRect: Theme.bg.a < 1 ? Qt.rect(notch.x, notch.y, notch.width, notch.height) : Qt.rect(0, 0, 0, 0)
+        blurRect: Theme.bg.a < 1 && !notch.compact ? Qt.rect(notch.x, notch.y, notch.width, notch.height) : Qt.rect(0, 0, 0, 0)
         blurRadius: notch.radius
 
         Notch {
